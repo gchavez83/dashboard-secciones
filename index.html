@@ -62,6 +62,30 @@
   summary{cursor:pointer;font-weight:600}
   details p,details li{max-width:95ch;color:#33414d}
   @media print{.controls button,.leaflet-control-container{display:none}.tablewrap{max-height:none}body{background:#fff}}
+  @media (max-width:640px){
+    .wrap{padding:12px 10px 24px;gap:10px}
+    h1{font-size:19px}
+    header{align-items:stretch}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+    .ctl:nth-child(-n+2){grid-column:1/-1}
+    .ctl label:not([for]){display:none}
+    select,input[type=number]{width:100%;min-width:0;font-size:16px}
+    button{width:100%;padding:10px}
+    .kpis{grid-template-columns:1fr 1fr}
+    .kpi{padding:10px 12px}
+    .kpi .v{font-size:20px}
+    .kpi:last-child:nth-child(odd){grid-column:1/-1}
+    #map{height:min(420px,58vh)}
+    .tablewrap{max-height:75vh}
+    th,td{padding:7px 4px}
+    th:first-child,td:first-child,.hm+th,.hm+td{padding-left:8px}
+    th{white-space:normal;font-size:10px;letter-spacing:0}
+    .hm,.bar{display:none}
+    td.wrapc{min-width:0}
+    table{font-size:13px}
+    td.n{white-space:normal}
+    .ramp{width:80px}
+  }
 </style>
 </head>
 <body>
@@ -163,7 +187,7 @@ function initMap(){
   const topo = L.tileLayer(E+'World_Topo_Map'+T,{maxZoom:19,attribution:'&copy; Esri, HERE, Garmin, OpenStreetMap'});
   const sat = L.layerGroup([L.tileLayer(E+'World_Imagery'+T,{maxZoom:19,attribution:'Imagery &copy; Esri, Maxar'}),
     L.tileLayer(E+'Reference/World_Transportation'+T,{maxZoom:19}), L.tileLayer(E+'Reference/World_Boundaries_and_Places'+T,{maxZoom:19})]);
-  L.control.layers({'Calles':calles,'Topográfico':topo,'Satélite':sat},null,{collapsed:false}).addTo(map);
+  L.control.layers({'Calles':calles,'Topográfico':topo,'Satélite':sat},null,{collapsed:matchMedia('(max-width:640px)').matches}).addTo(map);
   L.control.scale({imperial:false}).addTo(map);
   map.on('zoomend',()=> $('map').classList.toggle('nolabels', map.getZoom() < (current && current.sel==='all' ? 12.5 : 10.5)));
 }
@@ -225,13 +249,13 @@ function render(){
   } else note.hidden=true;
 
   const maxN = Math.max(...p.rows.map(r=>r.n));
-  $('tbl').querySelector('thead').innerHTML = '<tr><th>#</th>'+(all?'<th class="l">Municipio</th>':'')+'<th>Sección</th><th class="l">Tipo</th><th>Lista nominal</th><th>% LN mpio.</th><th class="l">Entrevistas</th><th class="l">Punto de referencia</th></tr>';
+  $('tbl').querySelector('thead').innerHTML = '<tr><th class="hm">#</th>'+(all?'<th class="l">Municipio</th>':'')+'<th>Sección</th><th class="l hm">Tipo</th><th>Lista nominal</th><th class="hm">% LN mpio.</th><th class="l">Entrevistas</th><th class="l">Punto de referencia</th></tr>';
   $('tbl').querySelector('tbody').innerHTML = p.rows.map((r,i)=>
-    '<tr data-s="'+r.seccion+'" class="'+(r.n?'':'out')+'"><td>'+(i+1)+'</td>'+(all?'<td class="l">'+r.muni+'</td>':'')+
-    '<td><b>'+r.seccion+'</b></td><td class="l">'+TIPO[r.tipo]+'</td><td>'+fmt(r.ln)+'</td><td>'+pct(r.share)+'</td>'+
+    '<tr data-s="'+r.seccion+'" class="'+(r.n?'':'out')+'"><td class="hm">'+(i+1)+'</td>'+(all?'<td class="l">'+r.muni+'</td>':'')+
+    '<td><b>'+r.seccion+'</b></td><td class="l hm">'+TIPO[r.tipo]+'</td><td>'+fmt(r.ln)+'</td><td class="hm">'+pct(r.share)+'</td>'+
     '<td class="l n">'+(r.n?'<span class="bar" style="width:'+Math.max(2,Math.round(70*r.n/maxN))+'px"></span>'+r.n:'No se visita')+'</td>'+
     '<td class="l wrapc" title="'+(r.locs.join(' · ')||'Sin manzanas en el marco geoestadístico')+'">'+(r.loc||'—')+' · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+r.lat+','+r.lon+'">Maps</a></td></tr>').join('');
-  $('tbl').querySelector('tfoot').innerHTML = '<tr><td></td>'+(all?'<td></td>':'')+'<td class="l" colspan="2" style="text-align:left">Total</td><td>'+fmt(N)+'</td><td></td><td class="l">'+fmt(n)+'</td><td></td></tr>';
+  $('tbl').querySelector('tfoot').innerHTML = '<tr><td class="hm"></td>'+(all?'<td></td>':'')+'<td class="l" style="text-align:left">Total</td><td class="hm"></td><td>'+fmt(N)+'</td><td class="hm"></td><td class="l">'+fmt(n)+'</td><td></td></tr>';
   document.querySelectorAll('#tbl tbody tr').forEach(tr=>tr.addEventListener('click',e=>{ if(e.target.tagName!=='A') hilite(tr.dataset.s,true); }));
   drawMap(p);
 }
